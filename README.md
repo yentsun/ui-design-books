@@ -1,17 +1,35 @@
-# Glyph
+# UI Design Books
 
-**A console-inspired UI theme** — a small, framework-free design system rendered entirely
-in JetBrains Mono, on a Solarized Light/Dark palette. Square edges, hairline rules, ASCII
-meters, `grep`-style prompts, status dots, and an optional CRT scanline overlay. The
-primitives ship as native [Web Components](https://developer.mozilla.org/en-US/docs/Web/API/Web_components)
-(`<glyph-avatar>`, `<glyph-table>`, …) — no React, no build, no dependencies.
+A collection of self-contained UI design books, one directory each. No build
+step, no dependencies.
 
-> **Live design book:** https://yentsun.github.io/glyph
-> (enable it under **Settings → Pages → Source: `main`**)
+## Books
 
----
+| Book | What it is |
+|---|---|
+| [`glyph/`](glyph/) | **Glyph** — a console-inspired UI theme rendered in JetBrains Mono on a Solarized palette. Square edges, hairline rules, ASCII meters, native Web Components. |
 
-## Ideas
+## Add a book
+
+- **One directory per book** at the repository root — `glyph/`, `next-book/`, …
+- **One self-contained `index.html`** per book: fonts, styles and custom
+  elements inlined, so it works offline and needs no build.
+- **Link it from the root `index.html`** and add a row to the table above.
+- **Serve locally** from the repository root with `npx serve .` — the landing
+  page and every book load from there.
+- A book that grows its own versioned library gets split into its own repository.
+
+## Usage
+
+Each book is fully self-contained. To browse the collection locally:
+
+```bash
+npx serve .                 # then visit http://localhost:3000/ and /glyph/
+```
+
+No build step, no dependencies, works offline.
+
+## Glyph
 
 Glyph treats the terminal as a design language, not a gimmick:
 
@@ -28,7 +46,7 @@ Glyph treats the terminal as a design language, not a gimmick:
 - **Square and hairline.** No rounded corners, no drop shadows — borders and color do the work.
 - **Opt-in flourish.** A CRT scanline + vignette overlay is available but never on by default.
 
-## What's in the book
+### What's in the book
 
 A single, self-contained `index.html` documents the system with **live Web Component
 specimens**, copy-paste **HTML/JS snippets**, and **props tables** for each component:
@@ -41,22 +59,7 @@ specimens**, copy-paste **HTML/JS snippets**, and **props tables** for each comp
 Use the controls in the top bar to flip theme / accent / density / CRT — the whole book
 responds exactly as a real app would at runtime.
 
-## Usage
-
-`index.html` is fully self-contained (custom elements + fonts + styles all inlined). To view it:
-
-```bash
-# just open it
-open index.html            # macOS
-xdg-open index.html        # Linux
-
-# or serve it
-python3 -m http.server 8000   # then visit http://localhost:8000
-```
-
-No build step, no dependencies, works offline.
-
-## Tokens at a glance
+### Tokens at a glance
 
 ```css
 /* reach for semantic tokens — never a raw hex */
