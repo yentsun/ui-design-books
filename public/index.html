@@ -81,7 +81,9 @@
   body {
     background: var(--bg);
     color: var(--text);
-    font: var(--fs)/var(--lh) var(--font-mono);
+    font-family: var(--font-mono);
+    font-size: var(--fs);
+    line-height: var(--lh);
     font-feature-settings: "ss01", "calt", "liga";
     -webkit-font-smoothing: antialiased;
   }
@@ -118,7 +120,8 @@
     color: var(--text-em);
     border: 1px solid var(--rule);
     cursor: pointer;
-    font: var(--fs) var(--font-mono);
+    font-family: var(--font-mono);
+    font-size: var(--fs);
     text-decoration: none;
     white-space: nowrap;
     transition: background 80ms, border-color 80ms, color 80ms;
