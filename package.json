@@ -5,6 +5,6 @@
   "license": "MIT",
   "private": true,
   "scripts": {
-    "start": "npx serve ."
+    "start": "npx serve public"
   }
 }

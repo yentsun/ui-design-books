@@ -1,22 +1,28 @@
 # UI Design Books
 
-A collection of self-contained UI design books, one directory each. No build
-step, no dependencies.
+A collection of self-contained UI design books, one directory each, served at
+<https://ui.korinets.work>. No build step, no dependencies.
 
 ## Books
 
 | Book | What it is |
 |---|---|
-| [`glyph/`](glyph/) | **Glyph** — a console-inspired UI theme rendered in JetBrains Mono on a Solarized palette. Square edges, hairline rules, ASCII meters, native Web Components. |
+| [`glyph/`](public/glyph/) | **Glyph** — a console-inspired UI theme rendered in JetBrains Mono on a Solarized palette. Square edges, hairline rules, ASCII meters, native Web Components. |
+| [`industrial-gouache/`](public/industrial-gouache/) | **Industrial Gouache** — an industrial gouache design language on warm paper: navy ink, rust accent, dry-brush texture, foundations and thirteen components. |
+| [`little-shop/`](public/little-shop/) | **Little Shop** — a tactile shop-counter language for a children's money game: cream paper, ink outlines, five banknote gradients, nine patterns including a live counter. |
 
-## Add a book
+## Structure
 
-- **One directory per book** at the repository root — `glyph/`, `next-book/`, …
+- `public/` is the web root: `public/index.html` is the landing page, and each
+  book lives in its own directory beside it (`public/glyph/`, `public/industrial-gouache/`,
+  `public/little-shop/`).
 - **One self-contained `index.html`** per book: fonts, styles and custom
   elements inlined, so it works offline and needs no build.
-- **Link it from the root `index.html`** and add a row to the table above.
-- **Serve locally** from the repository root with `npx serve .` — the landing
-  page and every book load from there.
+- **Link it from `public/index.html`** and add a row to the table above.
+- **Serve locally** from the repository root with `npx serve public` — the
+  landing page and every book load from there.
+- The landing page uses the Glyph design language (Solarized tokens, JetBrains
+  Mono fallback, square cards, hairline rules) and carries a light/dark toggle.
 - A book that grows its own versioned library gets split into its own repository.
 
 ## Usage
@@ -24,10 +30,16 @@ step, no dependencies.
 Each book is fully self-contained. To browse the collection locally:
 
 ```bash
-npx serve .                 # then visit http://localhost:3000/ and /glyph/
+npx serve public            # then visit http://localhost:3000/ and /glyph/
 ```
 
 No build step, no dependencies, works offline.
+
+## Deploy
+
+Production is `ui.korinets.work` on ByteTora, served by Caddy straight from the
+clone at `/srv/ui-design-books/public`. Deployment, host setup, DNS, and
+verification live in [`docs/DEPLOY.md`](docs/DEPLOY.md).
 
 ## Glyph
 

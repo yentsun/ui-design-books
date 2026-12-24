@@ -1,0 +1,1569 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Little Shop — UI Design Book</title>
+<meta name="description" content="The Little Shop design book: a warm, tactile interface for a children's money-counting game, with tokens, components and a live counter.">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛒</text></svg>">
+<style>
+  :root {
+    --paper: #fffaf0;
+    --paper-2: #fdf2df;
+    --paper-3: #f8ead2;
+    --card: #ffffff;
+    --ink: #243b2f;
+    --ink-2: #5b6f62;
+    --muted: #8a7a63;
+    --accent: #e4572e;
+    --accent-ink: #a3320f;
+    --tag: #fff1d6;
+    --green: #2f9e44;
+    --green-dark: #1f7a32;
+    --gold: #f2b134;
+    --line: #e0d4bd;
+    --line-strong: #cbbda2;
+    --radius: 20px;
+    --frame: 3px solid var(--ink);
+    --lift: 0 8px 0 rgba(36, 59, 47, .12);
+    --font-rounded: ui-rounded, "Segoe UI", system-ui, -apple-system, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    min-height: 100dvh;
+    background:
+      radial-gradient(circle at 12% 0%, #ffe9b8 0, transparent 38%),
+      radial-gradient(circle at 88% 0%, #ffd7e5 0, transparent 34%),
+      linear-gradient(180deg, var(--paper), var(--paper-2) 65%, var(--paper-3));
+    background-attachment: fixed;
+    color: var(--ink);
+    font: 16px/1.65 var(--font-rounded);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: var(--accent-ink); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  a:hover { color: var(--ink); }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+  /* ---------- documentation chrome ---------- */
+  .nav {
+    position: sticky;
+    top: 10px;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 3px;
+    width: min(1040px, calc(100% - 24px));
+    margin: 10px auto 0;
+    padding: 6px;
+    background: rgba(255, 255, 255, .97);
+    border: var(--frame);
+    border-radius: 999px;
+    box-shadow: 0 5px 0 rgba(36, 59, 47, .12);
+    backdrop-filter: blur(8px);
+  }
+  .nav b {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-right: auto;
+    padding: 8px 12px;
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: -.01em;
+  }
+  .nav b small {
+    padding: 4px 7px;
+    background: var(--tag);
+    border-radius: 6px;
+    color: var(--accent-ink);
+    font: 800 9px/1 var(--font-mono);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+  .nav a {
+    padding: 9px 12px;
+    border-radius: 999px;
+    color: var(--ink);
+    font: 800 12px/1 var(--font-rounded);
+    text-decoration: none;
+  }
+  .nav a:hover { background: var(--tag); color: var(--accent-ink); }
+
+  main { max-width: 1040px; margin: 0 auto; padding: 0 24px 8px; }
+  main > section { padding: 64px 0; border-bottom: 2px dashed var(--line-strong); scroll-margin-top: 120px; }
+
+  #principles { --section: #e4572e; --section-tint: #ffe4d8; }
+  #foundations { --section: #b9821a; --section-tint: #fff0c4; }
+  #components { --section: #2f9e44; --section-tint: #ddf3e0; }
+  #motion { --section: #3c6cb0; --section-tint: #e2edfb; }
+  #accessibility { --section: #3f8378; --section-tint: #dff2ee; }
+  #changelog { --section: #d94f8a; --section-tint: #ffe3ee; }
+
+  h1, h2, h3, h4, p { margin: 0 0 16px; }
+  h1 { margin-bottom: 20px; font-size: clamp(52px, 9vw, 96px); line-height: .94; letter-spacing: -.045em; font-weight: 900; }
+  h2 { font-size: clamp(30px, 5vw, 46px); line-height: 1.06; letter-spacing: -.03em; font-weight: 900; }
+  h3 { font-size: 22px; line-height: 1.25; letter-spacing: -.01em; font-weight: 900; }
+  h4 { font-size: 16px; line-height: 1.3; }
+  p { max-width: 68ch; }
+  .lede { max-width: 60ch; font-size: 18px; line-height: 1.6; color: var(--ink-2); }
+
+  .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 16px;
+    padding: 5px 12px 5px 5px;
+    background: var(--card);
+    border: 2px solid var(--section);
+    border-radius: 999px;
+    box-shadow: 0 3px 0 var(--section-tint);
+    color: var(--ink);
+    font: 900 12px/1 var(--font-rounded);
+    letter-spacing: .02em;
+  }
+  .kicker span {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--section-tint);
+    color: var(--ink);
+    font: 900 10px/1 var(--font-mono);
+  }
+  .hl {
+    padding: 0 .04em;
+    background: linear-gradient(transparent 58%, var(--section-tint) 58%);
+    border-radius: 4px;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+  .sect-head { margin-bottom: 32px; }
+  .sect-head p { color: var(--ink-2); }
+  .sect-head .lede { color: var(--ink-2); }
+  .quiet { color: var(--ink-2); font-weight: 400; }
+
+  .dot-mark { color: var(--accent); }
+
+  .hero {
+    --section: #e4572e;
+    --section-tint: #ffe4d8;
+    display: grid;
+    grid-template-columns: 1.1fr .9fr;
+    gap: 48px;
+    align-items: center;
+    padding: 64px 0 56px;
+    border-bottom: 2px dashed var(--line-strong);
+  }
+  .edition-tag {
+    display: inline-flex;
+    align-items: center;
+    margin: 0 0 18px;
+    padding: 7px 11px;
+    background: var(--tag);
+    border: 2px solid var(--accent);
+    border-radius: 9px;
+    box-shadow: 0 3px 0 rgba(36, 59, 47, .1);
+    color: var(--accent-ink);
+    font: 900 10px/1 var(--font-rounded);
+    letter-spacing: .13em;
+    text-transform: uppercase;
+    transform: rotate(-2deg);
+  }
+  .hero .lede { color: var(--ink-2); }
+  .stats { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 0; padding: 0; list-style: none; }
+  .stats li {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 8px 12px;
+    background: var(--card);
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    box-shadow: 0 3px 0 rgba(36, 59, 47, .1);
+    color: var(--ink-2);
+    font: 800 12px/1 var(--font-rounded);
+  }
+  .stats b { color: var(--accent-ink); font: 900 17px/1 var(--font-rounded); }
+
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+  .button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 52px;
+    padding: 0 22px;
+    border: 3px solid var(--ink);
+    border-radius: 16px;
+    background: linear-gradient(180deg, var(--green), var(--green-dark));
+    box-shadow: 0 6px 0 var(--green-dark), 0 10px 18px rgba(47, 158, 68, .18);
+    color: #fff;
+    font: 900 19px/1 var(--font-rounded);
+    text-decoration: none;
+    transition: transform .12s, box-shadow .12s;
+  }
+  .button:hover { color: #fff; transform: translateY(-2px); }
+  .button:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--green-dark); }
+  .button--quiet { background: var(--card); color: var(--ink); box-shadow: 0 5px 0 #d9cdb4; }
+  .button--quiet:hover { color: var(--ink); }
+  .button--quiet:active { box-shadow: 0 2px 0 #d9cdb4; }
+
+  .hero-art { display: grid; place-items: center; min-height: 320px; }
+  .hero-display { display: flex; flex-direction: column; align-items: flex-end; width: 100%; max-width: 400px; }
+  .hero-shelf {
+    position: relative;
+    width: 100%;
+    padding: 34px 24px 24px;
+    background: var(--card);
+    border: var(--frame);
+    border-radius: 28px;
+    box-shadow: 0 10px 0 rgba(36, 59, 47, .12);
+  }
+  .shelf-tag {
+    position: absolute;
+    top: -14px;
+    left: 20px;
+    padding: 5px 9px;
+    background: var(--tag);
+    border: 2px solid var(--accent);
+    border-radius: 8px;
+    box-shadow: 0 3px 0 rgba(36, 59, 47, .1);
+    color: var(--accent-ink);
+    font: 900 9px/1 var(--font-rounded);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    transform: rotate(-4deg);
+  }
+  .hero-notes { position: relative; width: min(340px, 100%); aspect-ratio: 34 / 22; margin: 0 auto; }
+  .hero-notes .hero-note {
+    position: absolute;
+    width: 41.176%;
+    height: 35.455%;
+    border-radius: clamp(10px, 3.3vw, 13px);
+  }
+  .hero-notes .hero-note::after { inset: 6px; border-radius: 6px; }
+  .hero-notes .hero-note .note-bank { font-size: clamp(6px, 1.9vw, 7px); }
+  .hero-notes .hero-note .note-value { font-size: clamp(17px, 5.4vw, 21px); }
+  .hero-notes .hero-note:nth-child(1) { left: 0; top: 50%; transform: rotate(-8deg); }
+  .hero-notes .hero-note:nth-child(2) { left: 29.412%; top: 28.182%; transform: rotate(0deg); }
+  .hero-notes .hero-note:nth-child(3) { left: 58.824%; top: 6.364%; transform: rotate(8deg); }
+  .hero-display .hero-price {
+    position: relative;
+    z-index: 2;
+    align-self: flex-end;
+    margin-top: -20px;
+    margin-right: 18px;
+    box-shadow: 0 4px 0 rgba(36, 59, 47, .12);
+  }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+  .panel {
+    padding: 22px;
+    background: var(--card);
+    border: var(--frame);
+    border-radius: var(--radius);
+    box-shadow: 0 6px 0 rgba(36, 59, 47, .12);
+  }
+  .panel h3 { margin-bottom: 6px; font-size: 19px; }
+  .panel p { margin: 0; color: var(--ink-2); font-size: 15px; }
+  .panel .num {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    margin-bottom: 12px;
+    background: var(--tag);
+    border: 2px solid var(--panel, var(--accent));
+    border-radius: 50%;
+    color: var(--ink);
+    font: 900 12px/1 var(--font-mono);
+  }
+  .panel:nth-child(1) { --panel: #e4572e; }
+  .panel:nth-child(2) { --panel: #b9821a; }
+  .panel:nth-child(3) { --panel: #2f9e44; }
+
+  .swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(146px, 1fr)); gap: 12px; margin: 20px 0; }
+  .swatch { margin: 0; padding: 8px; background: var(--card); border: 2px solid var(--ink); border-radius: 14px; box-shadow: 0 3px 0 rgba(36, 59, 47, .09); }
+  .swatch .chip { height: 72px; margin-bottom: 8px; border: 1px solid rgba(36, 59, 47, .12); border-radius: 9px; }
+  .swatch code { display: block; color: var(--ink); font: 700 11px/1.4 var(--font-mono); }
+  .swatch small { display: block; color: var(--ink-2); font: 11px/1.45 var(--font-mono); }
+
+  .surfaces { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin: 20px 0; }
+  .surface { margin: 0; overflow: hidden; background: var(--card); border: 2px solid var(--ink); border-radius: 18px; box-shadow: 0 5px 0 rgba(36, 59, 47, .1); }
+  .surface .preview { display: grid; place-items: center; height: 150px; background: #fffdf8; border-bottom: 2px dashed var(--line-strong); }
+  .surface figcaption { padding: 12px 14px; color: var(--ink-2); font: 11px/1.5 var(--font-mono); letter-spacing: .03em; }
+  .raised-preview { width: 72%; height: 76px; background: #fff; border: 3px solid var(--ink); border-radius: 16px; box-shadow: 0 8px 0 rgba(36, 59, 47, .12); }
+  .tray-preview { display: grid; place-items: center; width: 78%; height: 78px; background: #fffdf8; border: 3px dashed var(--line-strong); border-radius: 16px; }
+  .tray-preview .note { width: 74px; height: 40px; }
+  .tray-preview .note-value { font-size: 13px; }
+
+  .callout {
+    margin: 20px 0;
+    padding: 14px 18px;
+    background: var(--section-tint, var(--tag));
+    border: 2px dashed var(--section, var(--accent));
+    border-left: 6px solid var(--section, var(--accent));
+    border-radius: 12px;
+    color: var(--ink-2);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .callout p { margin: 0; max-width: 74ch; }
+  .callout strong { color: var(--ink); }
+
+  pre.code {
+    margin: 16px 0;
+    padding: 16px 18px;
+    overflow-x: auto;
+    background: #fff8e8;
+    border: 2px dashed var(--line-strong);
+    border-left: 6px solid var(--section, var(--accent));
+    border-radius: 12px;
+    color: var(--ink);
+    font: 12px/1.7 var(--font-mono);
+  }
+  pre.code code { font: inherit; white-space: pre; }
+
+  .table-wrap {
+    margin: 14px 0;
+    padding: 4px 18px 6px;
+    overflow-x: auto;
+    background: #fffdf8;
+    border: 2px dashed var(--line-strong);
+    border-radius: 16px;
+  }
+  .entry .table-wrap { margin: 12px 0 0; padding: 0; background: transparent; border: 0; border-radius: 0; }
+  .props { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
+  .props caption { padding-bottom: 8px; color: var(--ink-2); font: 700 11px/1.5 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; text-align: left; }
+  .props th, .props td { padding: 9px 12px 9px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  .props th { color: var(--ink-2); font: 700 11px/1.5 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; }
+  .props code { padding: 1px 5px; border-radius: 5px; background: var(--tag); color: var(--ink); font: 11.5px/1.5 var(--font-mono); }
+
+  .specimen {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 24px;
+    margin: 20px 0;
+    padding: 24px;
+    background: #fffdf8;
+    border: 3px dashed var(--line-strong);
+    border-radius: var(--radius);
+  }
+  .spec { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; min-width: 0; }
+  .spec--card { flex: 1 1 300px; max-width: 360px; }
+  .specimen--cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); align-items: stretch; }
+  .specimen--cards .spec { width: 100%; max-width: none; height: 100%; }
+  .specimen--cards .cashier { flex: 1 1 auto; width: 100%; }
+  .specimen--cards .tip-label { margin-top: auto; }
+  .spec--tray { flex: 1 1 260px; max-width: 340px; }
+  .spec--button { flex: 0 1 320px; }
+  .tip-label { color: var(--ink-2); font: 700 10px/1.5 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; }
+
+  .stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    margin: 20px 0;
+    padding: 24px;
+    background: #fffdf8;
+    border: 3px dashed var(--line-strong);
+    border-radius: var(--radius);
+  }
+  .game-col { display: flex; flex-direction: column; gap: 16px; width: 100%; min-width: 0; max-width: 640px; margin: 0 auto; }
+
+  .entry { margin-top: 44px; }
+  .entry > h3 { margin-bottom: 4px; }
+
+  #components { counter-reset: component; }
+  #components > .entry {
+    position: relative;
+    margin-top: 34px;
+    padding: 26px 26px 30px;
+    background: var(--card);
+    border: var(--frame);
+    border-radius: 24px;
+    box-shadow: 0 8px 0 rgba(36, 59, 47, .12);
+    counter-increment: component;
+  }
+  #components > .entry::before {
+    content: counter(component, decimal-leading-zero);
+    position: absolute;
+    top: -16px;
+    left: 24px;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    background: var(--tag);
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    box-shadow: 0 3px 0 rgba(36, 59, 47, .12);
+    color: var(--accent-ink);
+    font: 900 12px/1 var(--font-mono);
+    transform: rotate(-6deg);
+  }
+  .api { margin-bottom: 16px; color: var(--ink-2); font: 12px/1.6 var(--font-mono); word-break: break-word; }
+
+  footer { padding: 32px 0 8px; color: var(--ink-2); font: 12px/1.7 var(--font-mono); }
+  footer p { margin: 0 0 6px; max-width: none; }
+  footer a { color: inherit; }
+  footer .ver { margin-left: 8px; }
+
+  /* ---------- game components ---------- */
+  .hud {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px 18px;
+    background: #fff;
+    border: var(--frame);
+    border-radius: var(--radius);
+    box-shadow: 0 6px 0 rgba(36, 59, 47, .12);
+  }
+  .brand { font-size: clamp(18px, 4vw, 24px); font-weight: 900; letter-spacing: -.02em; }
+  .dots { display: flex; gap: 7px; }
+  .dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #e7ddc9;
+    transition: background .2s, transform .2s;
+  }
+  .dot.done { background: var(--green); }
+  .dot.current {
+    background: var(--accent);
+    transform: scale(1.3);
+    box-shadow: 0 0 0 4px rgba(228, 87, 46, .18);
+  }
+
+  .shop-card {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 18px 22px;
+    background: #fff;
+    border: var(--frame);
+    border-radius: 24px;
+    box-shadow: 0 8px 0 rgba(36, 59, 47, .12);
+    min-width: 0;
+  }
+  .item-emoji { font-size: clamp(52px, 12vw, 72px); line-height: 1; filter: drop-shadow(0 4px 5px rgba(0, 0, 0, .12)); }
+  .item-emoji svg, .result-emoji svg { display: block; width: 1em; height: 1em; }
+  .item-info { display: flex; flex-direction: column; gap: 8px; flex: 1; min-width: 0; }
+  .item-kind { color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+  .item-info h4 { margin: 0; font-size: clamp(22px, 5vw, 30px); font-weight: 900; letter-spacing: -.02em; }
+  .price-tag {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: baseline;
+    gap: 8px;
+    padding: 4px 12px;
+    background: var(--tag);
+    border: 2px solid var(--accent);
+    border-radius: 12px;
+    color: var(--accent-ink);
+    transform: rotate(-2deg);
+  }
+  .price-tag span { font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; opacity: .75; }
+  .price-tag strong { font-size: clamp(20px, 4.5vw, 26px); font-weight: 900; }
+
+  .pay-area { display: flex; flex-direction: column; gap: 14px; }
+  .hint { min-height: 26px; margin: 0; color: var(--ink-2); font-size: clamp(16px, 3.6vw, 19px); font-weight: 800; text-align: center; }
+
+  .wallet { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 12px; }
+
+  .note {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    flex: 0 0 auto;
+    width: 112px;
+    height: 62px;
+    padding: 0;
+    border: 0;
+    border-radius: 9px;
+    background: linear-gradient(135deg, var(--a), var(--b));
+    box-shadow:
+      inset 0 0 0 3px rgba(255, 255, 255, .55),
+      0 4px 0 rgba(0, 0, 0, .14),
+      0 9px 18px rgba(36, 59, 47, .14);
+    color: #fff;
+    font: inherit;
+    font-weight: 900;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: transform .12s, box-shadow .12s, opacity .15s;
+  }
+  .note::after {
+    content: "";
+    position: absolute;
+    inset: 5px;
+    border: 1px dashed rgba(255, 255, 255, .55);
+    border-radius: 5px;
+    pointer-events: none;
+  }
+  .note:not(:disabled):hover { transform: translateY(-3px) rotate(-1deg); }
+  .note:not(:disabled):active {
+    transform: translateY(1px) scale(.98);
+    box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .55), 0 2px 0 rgba(0, 0, 0, .14);
+  }
+  .note:disabled { opacity: .4; filter: grayscale(.35); cursor: default; }
+  .note--still { cursor: default; }
+  .note--still:not(:disabled):hover { transform: none; }
+  .note--lg { width: 208px; height: 116px; border-radius: 14px; }
+  .note--lg::after { inset: 8px; border-radius: 8px; }
+  .note--lg .note-bank { font-size: 11px; }
+  .note--lg .note-value { font-size: 34px; }
+
+  .note-bank { font-size: 6.5px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; white-space: nowrap; opacity: .9; }
+  .note-value { font-size: 20px; font-weight: 900; line-height: 1.1; letter-spacing: -.02em; text-shadow: 0 1px 2px rgba(0, 0, 0, .3); }
+
+  .n1000 { --a: #8bb35e; --b: #5f8a3f; }
+  .n2000 { --a: #d59b6c; --b: #b07144; }
+  .n5000 { --a: #6b9bdd; --b: #3c6cb0; }
+  .n10000 { --a: #e0c264; --b: #b9932f; }
+  .n20000 { --a: #6fb6ab; --b: #3f8378; }
+
+  .tray {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 100px;
+    padding: 12px 14px;
+    background: #fffdf8;
+    border: 3px dashed #d9cdb4;
+    border-radius: var(--radius);
+  }
+  .tray-head, .tray-change {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+  .tray-head strong { color: var(--ink); font-size: 24px; letter-spacing: 0; text-transform: none; }
+  .tray-notes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 46px; }
+  .tray-empty { color: #b3a68f; font-size: 14px; font-weight: 700; }
+  .tray-change { gap: 10px; padding-top: 9px; border-top: 2px dashed #e7ddc9; }
+  .tray-change strong { color: var(--muted); font-size: 18px; letter-spacing: 0; text-transform: none; }
+  .tray-change.exact strong { color: var(--green-dark); }
+  .tray-change.due strong { color: #c2410c; }
+  .tray-note { width: 88px; height: 46px; animation: pop .18s ease-out; }
+  .tray-note .note-bank { display: none; }
+  .tray-note .note-value { font-size: 15px; }
+  .remove {
+    position: absolute;
+    top: -7px;
+    right: -7px;
+    width: 21px;
+    height: 21px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 900;
+    line-height: 21px;
+    text-align: center;
+  }
+
+  .pay {
+    height: 64px;
+    border: 0;
+    border-radius: var(--radius);
+    background: linear-gradient(180deg, var(--green), var(--green-dark));
+    box-shadow: 0 6px 0 var(--green-dark), 0 12px 24px rgba(47, 158, 68, .28);
+    color: #fff;
+    font: inherit;
+    font-size: 26px;
+    font-weight: 900;
+    letter-spacing: .02em;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: transform .1s, box-shadow .1s, background .15s;
+  }
+  .pay:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 3px 0 var(--green-dark); }
+  .pay:disabled { background: #d8d2c4; box-shadow: 0 6px 0 #c2bbac; color: #8f8778; cursor: default; }
+  .continue {
+    min-width: 200px;
+    height: 56px;
+    border: 0;
+    border-radius: 16px;
+    background: var(--ink);
+    box-shadow: 0 5px 0 #10241a;
+    color: #fff;
+    font: inherit;
+    font-size: 20px;
+    font-weight: 900;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .continue:active { transform: translateY(3px); box-shadow: 0 2px 0 #10241a; }
+  button[inert] { cursor: default; }
+  .pay[inert]:active { transform: none; box-shadow: 0 6px 0 var(--green-dark), 0 12px 24px rgba(47, 158, 68, .28); }
+  .continue[inert]:active { transform: none; box-shadow: 0 5px 0 #10241a; }
+
+  .cashier {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 26px 20px;
+    background: #fff;
+    border: var(--frame);
+    border-radius: 24px;
+    box-shadow: 0 8px 0 rgba(36, 59, 47, .12);
+    text-align: center;
+    animation: rise .25s ease-out;
+  }
+  .cashier-icon { font-size: 58px; line-height: 1; animation: bounce 1.1s ease-in-out infinite; }
+  .cashier h4 { margin: 0; font-size: clamp(22px, 5vw, 28px); font-weight: 900; letter-spacing: -.02em; }
+  .cashier-sub { max-width: 36ch; margin: 0; color: #6b7d70; font-weight: 700; }
+  .rating { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .rating-stars { color: var(--gold); font-size: 34px; line-height: 1; letter-spacing: .08em; text-shadow: 0 2px 0 rgba(0, 0, 0, .12); }
+  .rating-label { color: var(--ink-2); font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+  .change-notes { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .change-notes .tray-note { animation: pop .25s ease-out backwards; }
+
+  .results {
+    padding: 38px 22px;
+    background: #fff;
+    border: var(--frame);
+    border-radius: 28px;
+    box-shadow: 0 10px 0 rgba(36, 59, 47, .12);
+    text-align: center;
+    animation: rise .3s ease-out;
+    min-width: 0;
+  }
+  .results-emoji { font-size: 84px; line-height: 1; animation: pop .55s ease-out; }
+  .results h4 { margin: 14px 0 8px; font-size: clamp(28px, 7vw, 40px); font-weight: 900; letter-spacing: -.03em; }
+  .results p { max-width: 34ch; margin: 0 auto 24px; color: var(--ink-2); font-size: 17px; font-weight: 700; }
+  .results-total { margin-top: 6px; color: #b9821a; font-size: 20px; font-weight: 900; }
+  .results-stars { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 16px 0 20px; }
+  .result-col { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; padding: 8px 2px; background: #fdf6e7; border-radius: 14px; }
+  .result-emoji { font-size: 24px; line-height: 1; }
+  .result-stars { color: var(--gold); font-size: 13px; letter-spacing: .04em; white-space: nowrap; }
+  .result-name { max-width: 100%; color: var(--ink-2); font-size: 10px; font-weight: 800; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
+
+  .specimen .cashier, .specimen .cashier-icon, .specimen .results, .specimen .results-emoji { animation: none; }
+
+  .stage .results { width: 100%; max-width: 640px; }
+  .footnote { margin-top: 12px; color: var(--ink-2); font-size: 13px; }
+
+  .denoms { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px; margin: 20px 0; }
+  .denom { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 10px; background: var(--card); border: 2px solid var(--ink); border-radius: 14px; box-shadow: 0 3px 0 rgba(36, 59, 47, .09); }
+  .denom small { color: var(--ink-2); font: 11px/1.4 var(--font-mono); }
+
+  .checklist { display: grid; gap: 10px; margin: 20px 0; padding: 0; list-style: none; }
+  .checklist li { position: relative; max-width: 82ch; padding-left: 30px; color: var(--ink-2); }
+  .checklist li::before {
+    content: "✓";
+    position: absolute;
+    left: 0;
+    top: 1px;
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--green);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 900;
+  }
+
+  .counter { display: flex; flex-direction: column; gap: 16px; width: 100%; min-width: 0; max-width: 640px; margin: 0 auto; }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-7px); }
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(12px); }
+  }
+  @keyframes pop {
+    0% { transform: scale(.6); opacity: .4; }
+    70% { transform: scale(1.06); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  }
+
+  @media (max-width: 860px) {
+    .hero { grid-template-columns: 1fr; padding: 48px 0; }
+    .hero-art { min-height: 300px; }
+    main > section { padding: 48px 0; }
+  }
+  @media (max-width: 720px) {
+    .nav {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      padding: 5px;
+      border-radius: 22px;
+      scrollbar-width: none;
+    }
+    .nav::-webkit-scrollbar { display: none; }
+    .nav b { flex: 0 0 auto; padding: 7px 10px; font-size: 14px; }
+    .nav b small { display: none; }
+    .nav a { flex: 0 0 auto; padding: 8px 10px; font-size: 11px; }
+  }
+  @media (max-width: 560px) {
+    main { padding: 0 16px 8px; }
+    .nav { gap: 10px 14px; padding: 12px 16px; }
+    .nav a { font-size: 10px; }
+    .hero-art { min-height: 230px; }
+    .specimen { padding: 18px; gap: 18px; }
+    #components > .entry { padding: 20px 18px 24px; border-radius: 20px; }
+    #components > .entry::before { left: 18px; }
+    .stage { padding: 16px; }
+    .swatches { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+  }
+  @media (max-width: 380px) {
+    .hero-art { min-height: 210px; }
+  }
+</style>
+</head>
+<body id="top">
+
+<nav class="nav" aria-label="Design book sections">
+  <b>🛒 Little Shop <small>UI book</small></b>
+  <a href="#principles">Principles</a>
+  <a href="#foundations">Foundations</a>
+  <a href="#components">Components</a>
+  <a href="#motion">Motion</a>
+  <a href="#accessibility">Accessibility</a>
+  <a href="#changelog">Changelog</a>
+</nav>
+
+<main>
+  <section class="hero">
+    <div>
+      <p class="edition-tag">Edition 01 · UI design book</p>
+      <h1>Little <br>Shop<span class="dot-mark">.</span></h1>
+      <p class="lede">A warm, tactile interface for a children's money-counting game. Ink outlines, cream paper, five banknote gradients and one orange accent — everything a small shop counter needs.</p>
+      <ul class="stats">
+        <li><b>5</b> banknotes</li>
+        <li><b>5</b> tasks</li>
+        <li><b>15</b> stars</li>
+      </ul>
+      <div class="actions">
+        <a class="button" href="#principles">Explore the system</a>
+        <a class="button button--quiet" href="https://korinets.work/games/little-shop/">Play the game</a>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="hero-display">
+        <div class="hero-shelf">
+          <span class="shelf-tag">Five notes</span>
+          <div class="hero-notes">
+            <span class="note n1000 note--still hero-note">
+              <span class="note-bank">Ngân hàng Việt Nam</span>
+              <span class="note-value">1.000₫</span>
+            </span>
+            <span class="note n5000 note--still hero-note">
+              <span class="note-bank">Ngân hàng Việt Nam</span>
+              <span class="note-value">5.000₫</span>
+            </span>
+            <span class="note n20000 note--still hero-note">
+              <span class="note-bank">Ngân hàng Việt Nam</span>
+              <span class="note-value">20.000₫</span>
+            </span>
+          </div>
+        </div>
+        <span class="price-tag hero-price"><span>Price</span><strong>8.000₫</strong></span>
+      </div>
+    </div>
+  </section>
+
+  <section id="principles">
+    <div class="sect-head">
+      <p class="kicker"><span>01</span>Direction</p>
+      <h2>Make the money feel <br><span class="hl">like something you hold.</span></h2>
+      <p class="lede">The game teaches counting by letting a child pick up notes, pay too much, take notes back and see the change. The interface stays out of the way of that loop.</p>
+    </div>
+    <div class="grid">
+      <div class="panel">
+        <span class="num">01</span>
+        <h3>Warm, not cute</h3>
+        <p>Cream paper, dark-green ink and a single orange accent do the styling. Products keep their emoji or drawing; the chrome stays quiet so the money is the loudest thing on screen.</p>
+      </div>
+      <div class="panel">
+        <span class="num">02</span>
+        <h3>Tangible</h3>
+        <p>Notes lift on hover, press down on click and land in a dashed tray. Depth is a hard offset shadow, never a blur, so every surface reads as a piece of card.</p>
+      </div>
+      <div class="panel">
+        <span class="num">03</span>
+        <h3>Generous</h3>
+        <p>Large type, 3px outlines and targets from 46 to 64px. The task never leaves the screen: item, wallet, tray and Pay stay in one column.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="foundations">
+    <div class="sect-head">
+      <p class="kicker"><span>02</span>Foundations</p>
+      <h2>Color, type <span class="hl">and surface</span></h2>
+      <p>A normalized token set distilled from the game's single stylesheet. The game still carries some raw values; new work should read these custom properties instead.</p>
+    </div>
+
+    <h3>Color</h3>
+    <p>Twelve tokens cover the interface. Ink draws every outline and carries primary text; cream and card build the counter; orange marks price, progress and the current task; green is reserved for Pay and exact change. The five banknote gradients are objects, not tokens. Section accents in this book borrow the note palette as flat tints; they are documentation aids, not app tokens.</p>
+    <div class="swatches">
+      <div class="swatch"><div class="chip" style="background:#fffaf0"></div><code>--paper</code><small>#fffaf0 · page</small></div>
+      <div class="swatch"><div class="chip" style="background:#fdf2df"></div><code>--paper-2</code><small>#fdf2df · page wash</small></div>
+      <div class="swatch"><div class="chip" style="background:#ffffff"></div><code>--card</code><small>#ffffff · raised surface</small></div>
+      <div class="swatch"><div class="chip" style="background:#243b2f"></div><code>--ink</code><small>#243b2f · outlines, text</small></div>
+      <div class="swatch"><div class="chip" style="background:#5b6f62"></div><code>--ink-2</code><small>#5b6f62 · hints, captions</small></div>
+      <div class="swatch"><div class="chip" style="background:#8a7a63"></div><code>--muted</code><small>#8a7a63 · small labels</small></div>
+      <div class="swatch"><div class="chip" style="background:#e4572e"></div><code>--accent</code><small>#e4572e · price, current</small></div>
+      <div class="swatch"><div class="chip" style="background:#a3320f"></div><code>--accent-ink</code><small>#a3320f · price text</small></div>
+      <div class="swatch"><div class="chip" style="background:#2f9e44"></div><code>--green</code><small>#2f9e44 · pay, done</small></div>
+      <div class="swatch"><div class="chip" style="background:#f2b134"></div><code>--gold</code><small>#f2b134 · stars</small></div>
+      <div class="swatch"><div class="chip" style="background:#d9cdb4"></div><code>--line</code><small>#d9cdb4 · hairlines, tray</small></div>
+      <div class="swatch"><div class="chip" style="background:#fff1d6"></div><code>--tag</code><small>#fff1d6 · price tag fill</small></div>
+    </div>
+    <div class="callout">
+      <p><strong>Label contrast.</strong> The game's <code>--muted</code> is 4.2:1 on white and appears on small labels. That is below AA for normal text; use <code>--ink-2</code> (5.2:1) or larger type for any new or revised label that carries information. This book lifts the rating and exact-change labels to the accessible versions; the remaining muted labels are marked in the table below.</p>
+    </div>
+
+    <h3 style="margin-top:40px">Typography</h3>
+    <p>One rounded system stack carries the interface: display, labels and money. The book uses mono for documentation metadata and code. Weights are heavy by default — 800 for hints, 900 for anything a child must read at a glance.</p>
+    <div class="table-wrap">
+      <table class="props">
+        <caption>Type scale</caption>
+        <thead><tr><th>Role</th><th>Specimen</th><th>Spec</th></tr></thead>
+        <tbody>
+          <tr><td>Display</td><td style="font:900 30px/1 var(--font-rounded);letter-spacing:-.03em">You did it!</td><td><code>clamp(28px, 7vw, 40px) / 900 / -.03em</code></td></tr>
+          <tr><td>Brand</td><td style="font:900 24px/1 var(--font-rounded);letter-spacing:-.02em">🛒 Little Shop</td><td><code>clamp(18px, 4vw, 24px) / 900</code></td></tr>
+          <tr><td>Item</td><td style="font:900 28px/1.1 var(--font-rounded);letter-spacing:-.02em">Doublemint</td><td><code>clamp(22px, 5vw, 30px) / 900 / -.02em</code></td></tr>
+          <tr><td>Hint</td><td style="font:800 18px/1.4 var(--font-rounded)">Exactly right! Tap Pay.</td><td><code>clamp(16px, 3.6vw, 19px) / 800</code></td></tr>
+          <tr><td>Body</td><td>The cashier is counting your change.</td><td><code>16px / 1.55 / 700 / max 36ch</code></td></tr>
+          <tr><td>Label</td><td style="font:800 11px/1.4 var(--font-rounded);letter-spacing:.14em;text-transform:uppercase">Bubble gum</td><td><code>11px / 800 / .14em / uppercase</code></td></tr>
+          <tr><td>Button</td><td style="font:900 24px/1 var(--font-rounded)">Pay</td><td><code>26px / 900 / .02em</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="tip-label" style="margin-top:12px">Stack · ui-rounded, "Segoe UI", system-ui, -apple-system, sans-serif</p>
+    <p style="margin-top:12px">Money is set in the same family as the interface, never in a novelty font. Keep the value at 20px or more and let the ₫ sign sit tight against the number: <code>3.000₫</code>, not <code>3.000 ₫</code>. Tabular figures are recommended where the platform provides them.</p>
+
+    <h3 style="margin-top:40px">Surface and shape</h3>
+    <p>Raised surfaces are white cards with a 3px ink outline, 20–28px corners and a hard shadow offset 6–10px. A dashed border means a temporary holding area. Banknotes are the only small objects with a gradient and an inner frame.</p>
+    <div class="grid surfaces">
+      <figure class="surface">
+        <div class="preview"><div class="raised-preview"></div></div>
+        <figcaption>Raised card — 3px ink, 20–28px, 6–10px hard shadow</figcaption>
+      </figure>
+      <figure class="surface">
+        <div class="preview"><div class="tray-preview"><span class="note n5000 note--still"><span class="note-value">5.000₫</span></span></div></div>
+        <figcaption>Tray — 3px dashed line, no shadow, holds notes</figcaption>
+      </figure>
+      <figure class="surface">
+        <div class="preview"><span class="note n20000 note--still"><span class="note-bank">Ngân hàng Việt Nam</span><span class="note-value">20.000₫</span></span></div>
+        <figcaption>Banknote — gradient, white inner frame, dashed inlay</figcaption>
+      </figure>
+    </div>
+    <div class="table-wrap">
+      <table class="props">
+        <caption>Shape and depth</caption>
+        <thead><tr><th>Property</th><th>Value</th><th>Used by</th></tr></thead>
+        <tbody>
+          <tr><td>Outline</td><td><code>3px solid #243b2f</code></td><td>HUD, item card, cashier, results</td></tr>
+          <tr><td>Radius</td><td><code>20 / 24 / 28px</code></td><td>HUD, cards, results</td></tr>
+          <tr><td>Note radius</td><td><code>9px</code></td><td>Wallet and tray notes</td></tr>
+          <tr><td>Shadow</td><td><code>0 6px 0 … 0 10px 0 rgba(36,59,47,.12)</code></td><td>Raised surfaces</td></tr>
+          <tr><td>Press</td><td><code>translateY(3px)</code> + 3px shadow</td><td>Pay, Continue</td></tr>
+          <tr><td>Dashed line</td><td><code>3px dashed #d9cdb4</code></td><td>Tray only</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 style="margin-top:40px">Layout</h3>
+    <p>The game is one 720px column with 16px gaps: HUD, item, pay area, then a single replacement panel for the cashier or the results. Page padding is 20px top, 16px sides and 56px bottom so the Pay button never sits against a phone edge.</p>
+    <div class="table-wrap">
+      <table class="props">
+        <caption>Layout rules</caption>
+        <thead><tr><th>Rule</th><th>Value</th></tr></thead>
+        <tbody>
+          <tr><td>Game column</td><td><code>max-width: 720px; gap: 16px</code></td></tr>
+          <tr><td>Page padding</td><td><code>20px 16px 56px</code></td></tr>
+          <tr><td>HUD / shop card</td><td><code>13px 18px</code> / <code>18px 22px</code></td></tr>
+          <tr><td>Wallet wrap</td><td><code>112px</code> notes, 10–12px gaps</td></tr>
+          <tr><td>Measure</td><td><code>34–36ch</code> for centered prose</td></tr>
+          <tr><td>Spacing scale</td><td>4 · 8 · 10 · 12 · 14 · 16 · 20 · 24 · 28</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="components">
+    <div class="sect-head">
+      <p class="kicker"><span>03</span>Interface</p>
+      <h2>Component <span class="hl">vocabulary</span></h2>
+      <p class="lede">Nine patterns, all built from the same tokens. Interactive parts are native buttons and live regions; static parts are plain markup with a class. Copy the markup, keep the tokens.</p>
+    </div>
+
+    <div class="entry" id="hud">
+      <h3>HUD and progress dots</h3>
+      <p class="api">.hud · .brand · .dots &gt; .dot.done / .dot.current</p>
+      <p>The header is the only permanent chrome. Five dots track the five purchases; the current dot grows, gains a soft halo and turns orange, completed dots turn green. The group carries the task count for assistive technology, so the dots themselves stay decorative.</p>
+      <div class="stage">
+        <div class="game-col">
+          <div class="hud">
+            <div class="brand">🛒 Little Shop</div>
+            <div class="dots" role="img" aria-label="Task 2 of 5">
+              <span class="dot done"></span>
+              <span class="dot current"></span>
+              <span class="dot"></span>
+              <span class="dot"></span>
+              <span class="dot"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <pre class="code"><code>&lt;header class="hud"&gt;
+  &lt;div class="brand"&gt;🛒 Little Shop&lt;/div&gt;
+  &lt;div class="dots" role="img" aria-label="Task 2 of 5"&gt;
+    &lt;span class="dot done"&gt;&lt;/span&gt;
+    &lt;span class="dot current"&gt;&lt;/span&gt;
+    &lt;span class="dot"&gt;&lt;/span&gt;
+    &lt;span class="dot"&gt;&lt;/span&gt;
+    &lt;span class="dot"&gt;&lt;/span&gt;
+  &lt;/div&gt;
+&lt;/header&gt;</code></pre>
+      <div class="table-wrap">
+        <table class="props">
+          <caption>Classes</caption>
+          <thead><tr><th>Name</th><th>Type</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td><code>.hud</code></td><td>class</td><td>White card, 3px ink, 6px shadow</td></tr>
+            <tr><td><code>.dot</code></td><td>class</td><td>12px circle, cream by default</td></tr>
+            <tr><td><code>.done</code></td><td>class</td><td>Green; every dot once the game is complete</td></tr>
+            <tr><td><code>.current</code></td><td>class</td><td>Orange, scale 1.3, 4px halo</td></tr>
+            <tr><td><code>aria-label</code></td><td>attribute</td><td>"Task 2 of 5" or "All tasks complete"</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="entry" id="shop-card">
+      <h3>Item card and price tag</h3>
+      <p class="api">.shop-card · .item-emoji · .item-kind · .item-info · .price-tag</p>
+      <p>The item is the largest object after the money. Emoji or inline SVG sits at 52–72px on the left; kind, brand and price stack on the right. The price tag is tilted 2 degrees and is never a control.</p>
+      <div class="stage">
+        <div class="game-col">
+          <section class="shop-card" aria-live="polite">
+            <div class="item-emoji" aria-hidden="true">🍦</div>
+            <div class="item-info">
+              <span class="item-kind">Ice cream</span>
+              <h4>Merino</h4>
+              <div class="price-tag"><span>Price</span><strong>8.000₫</strong></div>
+            </div>
+          </section>
+        </div>
+      </div>
+      <pre class="code"><code>&lt;section class="shop-card" aria-live="polite"&gt;
+  &lt;div class="item-emoji" aria-hidden="true"&gt;🍦&lt;/div&gt;
+  &lt;div class="item-info"&gt;
+    &lt;span class="item-kind"&gt;Ice cream&lt;/span&gt;
+    &lt;h2&gt;Merino&lt;/h2&gt;
+    &lt;div class="price-tag"&gt;&lt;span&gt;Price&lt;/span&gt;&lt;strong&gt;8.000₫&lt;/strong&gt;&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/section&gt;</code></pre>
+      <div class="callout"><p><strong>Graphics.</strong> Emoji get a drop shadow so they sit on the card; inline SVG is sized to <code>1em</code> and needs no filter. Never mix the two treatments inside one product family without checking the baseline.</p></div>
+    </div>
+
+    <div class="entry" id="banknote">
+      <h3>Banknote</h3>
+      <p class="api">.note · .n1000 … .n20000 · .note-bank · .note-value · .tray-note · disabled</p>
+      <p>Five denominations, each with its own gradient. The same class renders a 112×62 wallet button, an 88×46 tray chip and a 208×116 anatomy specimen. The white inner frame and dashed inlay make the note read as printed paper rather than a colored button.</p>
+      <div class="denoms">
+        <div class="denom"><span class="note n1000 note--still"><span class="note-bank">Ngân hàng Việt Nam</span><span class="note-value">1.000₫</span></span><small>n1000 · #5f8a3f</small></div>
+        <div class="denom"><span class="note n2000 note--still"><span class="note-bank">Ngân hàng Việt Nam</span><span class="note-value">2.000₫</span></span><small>n2000 · #b07144</small></div>
+        <div class="denom"><span class="note n5000 note--still"><span class="note-bank">Ngân hàng Việt Nam</span><span class="note-value">5.000₫</span></span><small>n5000 · #3c6cb0</small></div>
+        <div class="denom"><span class="note n10000 note--still"><span class="note-bank">Ngân hàng Việt Nam</span><span class="note-value">10.000₫</span></span><small>n10000 · #b9932f</small></div>
+        <div class="denom"><span class="note n20000 note--still"><span class="note-bank">Ngân hàng Việt Nam</span><span class="note-value">20.000₫</span></span><small>n20000 · #3f8378</small></div>
+      </div>
+      <div class="specimen">
+        <div class="spec">
+          <span class="note n5000 note--still note--lg" role="img" aria-label="5.000₫ banknote">
+            <span class="note-bank">Ngân hàng Việt Nam</span>
+            <span class="note-value">5.000₫</span>
+          </span>
+          <span class="tip-label">Anatomy · 208×116</span>
+        </div>
+        <div class="spec">
+          <span class="note n5000 note--still" role="img" aria-label="5.000₫ banknote">
+            <span class="note-bank">Ngân hàng Việt Nam</span>
+            <span class="note-value">5.000₫</span>
+          </span>
+          <span class="tip-label">Wallet · 112×62</span>
+        </div>
+        <div class="spec">
+          <span class="note n5000 tray-note note--still" role="img" aria-label="5.000₫ banknote">
+            <span class="note-value">5.000₫</span>
+          </span>
+          <span class="tip-label">Tray · 88×46 · bank hidden</span>
+        </div>
+        <div class="spec">
+          <span class="note n5000 tray-note note--still" role="img" aria-label="5.000₫ banknote, disabled" style="opacity:.4;filter:grayscale(.35)">
+            <span class="note-value">5.000₫</span>
+          </span>
+          <span class="tip-label">Disabled · 40% + grayscale</span>
+        </div>
+      </div>
+      <pre class="code"><code>&lt;button class="note n5000" type="button" aria-label="Use 5.000₫"&gt;
+  &lt;span class="note-bank"&gt;Ngân hàng Việt Nam&lt;/span&gt;
+  &lt;span class="note-value"&gt;5.000₫&lt;/span&gt;
+&lt;/button&gt;
+
+&lt;button class="note tray-note n10000" type="button" aria-label="Take back 10.000₫"&gt;
+  &lt;span class="note-value"&gt;10.000₫&lt;/span&gt;
+  &lt;span class="remove" aria-hidden="true"&gt;×&lt;/span&gt;
+&lt;/button&gt;</code></pre>
+      <div class="callout"><p><strong>Microtype.</strong> The bank name is 6.5px — a printed texture, not information. It is hidden in the tray and covered by the button's accessible name in the wallet.</p></div>
+      <div class="table-wrap">
+        <table class="props">
+          <caption>Classes and attributes</caption>
+          <thead><tr><th>Name</th><th>Type</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td><code>.n1000</code> … <code>.n20000</code></td><td>class</td><td>Sets the two gradient stops</td></tr>
+            <tr><td><code>.tray-note</code></td><td>class</td><td>88×46, bank label hidden, 15px value</td></tr>
+            <tr><td><code>.remove</code></td><td>class</td><td>21px ink disc, decorative ×</td></tr>
+            <tr><td><code>disabled</code></td><td>attribute</td><td>Dims and greys while the cashier counts</td></tr>
+            <tr><td><code>aria-label</code></td><td>attribute</td><td>"Use 5.000₫" / "Take back 5.000₫"</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="entry" id="wallet">
+      <h3>Wallet</h3>
+      <p class="api">.wallet &gt; button.note</p>
+      <p>The purse is generated from the price plus two to four extra notes, then sorted from smallest to largest. Every note is a button; clicking one moves it to the tray and keeps focus on the next note. Disabled notes stay visible so the child can see the money that is left.</p>
+      <div class="stage">
+        <div class="game-col">
+          <div class="wallet" aria-label="Your money">
+            <span class="note n1000 note--still" role="img" aria-label="1.000₫ banknote"><span class="note-bank">Ngân hàng Việt Nam</span><span class="note-value">1.000₫</span></span>
+            <span class="note n2000 note--still" role="img" aria-label="2.000₫ banknote"><span class="note-bank">Ngân hàng Việt Nam</span><span class="note-value">2.000₫</span></span>
+            <span class="note n5000 note--still" role="img" aria-label="5.000₫ banknote"><span class="note-bank">Ngân hàng Việt Nam</span><span class="note-value">5.000₫</span></span>
+            <span class="note n10000 note--still" role="img" aria-label="10.000₫ banknote"><span class="note-bank">Ngân hàng Việt Nam</span><span class="note-value">10.000₫</span></span>
+            <span class="note n20000 note--still" role="img" aria-label="20.000₫ banknote"><span class="note-bank">Ngân hàng Việt Nam</span><span class="note-value">20.000₫</span></span>
+          </div>
+        </div>
+      </div>
+      <div class="callout"><p><strong>Order.</strong> Sorting by value makes exact change easier to find and keeps repeated denominations together. Never sort by note class name or insertion order.</p></div>
+    </div>
+
+    <div class="entry" id="tray">
+      <h3>Tray and change</h3>
+      <p class="api">.tray · .tray-head · .tray-notes · .tray-empty · .tray-change.due / .exact</p>
+      <p>The tray is the running answer. It shows what was paid, lets the child take notes back, and previews the change before Pay is pressed. Dashed border, no shadow: this is a holding area, not a surface.</p>
+      <div class="specimen">
+        <div class="spec spec--tray">
+          <div class="tray">
+            <div class="tray-head"><span>You paid</span><strong>0₫</strong></div>
+            <div class="tray-notes"><span class="tray-empty">No money yet — tap a banknote.</span></div>
+            <div class="tray-change"><span>Change</span><strong>—</strong></div>
+          </div>
+          <span class="tip-label">Empty</span>
+        </div>
+        <div class="spec spec--tray">
+          <div class="tray">
+            <div class="tray-head"><span>You paid</span><strong>10.000₫</strong></div>
+            <div class="tray-notes">
+              <span class="note tray-note n10000 note--still" role="img" aria-label="10.000₫"><span class="note-value">10.000₫</span><span class="remove" aria-hidden="true">×</span></span>
+            </div>
+            <div class="tray-change due"><span>Change</span><strong>2.000₫ back</strong></div>
+          </div>
+          <span class="tip-label">Due · change preview</span>
+        </div>
+        <div class="spec spec--tray">
+          <div class="tray">
+            <div class="tray-head"><span>You paid</span><strong>8.000₫</strong></div>
+            <div class="tray-notes">
+              <span class="note tray-note n1000 note--still" role="img" aria-label="1.000₫"><span class="note-value">1.000₫</span><span class="remove" aria-hidden="true">×</span></span>
+              <span class="note tray-note n2000 note--still" role="img" aria-label="2.000₫"><span class="note-value">2.000₫</span><span class="remove" aria-hidden="true">×</span></span>
+              <span class="note tray-note n5000 note--still" role="img" aria-label="5.000₫"><span class="note-value">5.000₫</span><span class="remove" aria-hidden="true">×</span></span>
+            </div>
+            <div class="tray-change exact"><span>Change</span><strong>No change</strong></div>
+          </div>
+          <span class="tip-label">Exact · green</span>
+        </div>
+      </div>
+      <div class="callout"><p><strong>State is text, not only color.</strong> "2.000₫ back" and "No change" carry the meaning; green and rust are reinforcement. Keep the word "Change" in place in all three states.</p></div>
+    </div>
+
+    <div class="entry" id="pay">
+      <h3>Pay button</h3>
+      <p class="api">button.pay · disabled</p>
+      <p>One primary action. It stays disabled until the tray covers the price, then turns green with a thick bottom edge. Pressing it sinks 3px and shortens the shadow; the whole control reads as a physical button.</p>
+      <p>The book runs <code>--green</code> to <code>--green-dark</code> so white text clears 3:1 at every stop. The game's original <code>#39b54a</code> top stop measured 2.7:1.</p>
+      <div class="specimen">
+        <div class="spec spec--button">
+          <button class="pay" type="button" inert>Pay</button>
+          <span class="tip-label">Enabled · 64px · green</span>
+        </div>
+        <div class="spec spec--button">
+          <button class="pay" type="button" disabled>Pay</button>
+          <span class="tip-label">Disabled · sand fill, no press</span>
+        </div>
+      </div>
+      <pre class="code"><code>&lt;button class="pay" type="button" disabled&gt;Pay&lt;/button&gt;</code></pre>
+      <p>Disabled is a state, not a hint to hide. The label never changes to "Add money" — the hint above the wallet explains what is missing.</p>
+    </div>
+
+    <div class="entry" id="cashier">
+      <h3>Cashier and rating</h3>
+      <p class="api">.cashier · .cashier-icon · .cashier-sub · .rating · .change-notes · .continue</p>
+      <p>The cashier replaces the pay area after Pay. Waiting is a 1.1s bounce while the change is counted; the result then shows the breakdown, a three-star rating and one way forward. Stars measure change: exact is three, up to 5.000₫ is two, more is one.</p>
+      <div class="specimen specimen--cards">
+        <div class="spec spec--card">
+          <section class="cashier" aria-live="polite">
+            <div class="cashier-icon" aria-hidden="true">🧾</div>
+            <h4>Waiting for change…</h4>
+            <p class="cashier-sub">The cashier is counting.</p>
+          </section>
+          <span class="tip-label">Waiting · no rating, no Next</span>
+        </div>
+        <div class="spec spec--card">
+          <section class="cashier" aria-live="polite">
+            <div class="cashier-icon" aria-hidden="true">💰</div>
+            <h4>Here is your change!</h4>
+            <p class="cashier-sub">The cashier gives you 2.000₫ back.</p>
+            <div class="rating">
+              <span class="rating-stars" aria-hidden="true">★★☆</span>
+              <span class="rating-label">Good pick!</span>
+            </div>
+            <div class="change-notes">
+              <span class="note tray-note n2000 note--still" aria-hidden="true"><span class="note-value">2.000₫</span></span>
+            </div>
+            <button class="continue" type="button" inert>Next</button>
+          </section>
+          <span class="tip-label">Change · 2 stars</span>
+        </div>
+        <div class="spec spec--card">
+          <section class="cashier" aria-live="polite">
+            <div class="cashier-icon" aria-hidden="true">✅</div>
+            <h4>No change — perfect!</h4>
+            <p class="cashier-sub">You paid exactly 8.000₫.</p>
+            <div class="rating">
+              <span class="rating-stars" aria-hidden="true">★★★</span>
+              <span class="rating-label">Perfect pick!</span>
+            </div>
+            <button class="continue" type="button" inert>Next</button>
+          </section>
+          <span class="tip-label">Exact · 3 stars</span>
+        </div>
+      </div>
+      <pre class="code"><code>&lt;section class="cashier" aria-live="polite"&gt;
+  &lt;div class="cashier-icon" aria-hidden="true"&gt;💰&lt;/div&gt;
+  &lt;h2&gt;Here is your change!&lt;/h2&gt;
+  &lt;p class="cashier-sub"&gt;The cashier gives you 2.000₫ back.&lt;/p&gt;
+  &lt;div class="rating"&gt;
+    &lt;span class="rating-stars" aria-hidden="true"&gt;★★☆&lt;/span&gt;
+    &lt;span class="rating-label"&gt;Good pick!&lt;/span&gt;
+  &lt;/div&gt;
+  &lt;div class="change-notes"&gt;…&lt;/div&gt;
+  &lt;button class="continue" type="button"&gt;Next&lt;/button&gt;
+&lt;/section&gt;</code></pre>
+      <p>The last task relabels Continue to "Finish". The button is 56px tall and its label is the only part that changes — do not add a second action next to it.</p>
+    </div>
+
+    <div class="entry" id="results">
+      <h3>Results</h3>
+      <p class="api">.results · .results-total · .results-stars &gt; .result-col · .result-name</p>
+      <p>The final screen returns every purchase with its star count, then one "Play again" action. The confetti canvas sits at <code>z-index: 50</code> and ignores pointer events, so it never blocks the button.</p>
+      <div class="stage">
+        <section class="results" aria-live="polite">
+          <div class="results-emoji" aria-hidden="true">🏆</div>
+          <h4>You did it!</h4>
+          <div class="results-total">⭐ 12 / 15</div>
+          <div class="results-stars" aria-label="Stars for each purchase">
+            <div class="result-col"><span class="result-emoji" aria-hidden="true">🍬</span><span class="result-name">Doublemint</span><span class="result-stars" role="img" aria-label="Doublemint: 3 of 3 stars">★★★</span></div>
+            <div class="result-col"><span class="result-emoji" aria-hidden="true">💧</span><span class="result-name">Lavie</span><span class="result-stars" role="img" aria-label="Lavie: 3 of 3 stars">★★★</span></div>
+            <div class="result-col"><span class="result-emoji" aria-hidden="true">🍦</span><span class="result-name">Merino</span><span class="result-stars" role="img" aria-label="Merino: 2 of 3 stars">★★☆</span></div>
+            <div class="result-col"><span class="result-emoji" aria-hidden="true">🥤</span><span class="result-name">Coca-Cola</span><span class="result-stars" role="img" aria-label="Coca-Cola: 3 of 3 stars">★★★</span></div>
+            <div class="result-col"><span class="result-emoji" aria-hidden="true">🍪</span><span class="result-name">Oreo</span><span class="result-stars" role="img" aria-label="Oreo: 1 of 3 stars">★☆☆</span></div>
+          </div>
+          <p>You bought all 5 things and counted your money like a pro.</p>
+          <button class="continue" type="button" inert>Play again</button>
+        </section>
+      </div>
+      <p class="footnote">Product drawings are allowed to differ; the five-column grid, 10px name and gold stars are fixed.</p>
+    </div>
+
+    <div class="entry" id="counter">
+      <h3>Counter assembly</h3>
+      <p class="api">Live · 8.000₫ item · notes, tray, Pay, cashier</p>
+      <p>The same markup in sequence. Pick notes to cover the ice cream, watch the change preview, press Pay, then play again. Keyboard focus follows the note that moves.</p>
+      <div class="stage">
+        <div class="counter" data-counter>
+          <section class="shop-card" aria-live="polite">
+            <div class="item-emoji" aria-hidden="true">🍦</div>
+            <div class="item-info">
+              <span class="item-kind">Ice cream</span>
+              <h4>Merino</h4>
+              <div class="price-tag"><span>Price</span><strong>8.000₫</strong></div>
+            </div>
+          </section>
+          <section class="pay-area" data-pay-area>
+            <p class="hint" data-hint role="status">Tap money to pay.</p>
+            <div class="wallet" data-wallet aria-label="Your money"></div>
+            <div class="tray">
+              <div class="tray-head"><span>You paid</span><strong data-paid>0₫</strong></div>
+              <div class="tray-notes" data-tray></div>
+              <div class="tray-change" data-change-row><span>Change</span><strong data-change>—</strong></div>
+            </div>
+            <button class="pay" data-pay type="button" disabled>Pay</button>
+          </section>
+          <section class="cashier" data-cashier hidden aria-live="polite">
+            <div class="cashier-icon" data-cashier-icon aria-hidden="true">💰</div>
+            <h4 data-cashier-title>Here is your change!</h4>
+            <p class="cashier-sub" data-cashier-sub></p>
+            <div class="rating" data-rating>
+              <span class="rating-stars" data-rating-stars aria-hidden="true"></span>
+              <span class="rating-label" data-rating-label></span>
+            </div>
+            <div class="change-notes" data-change-notes></div>
+            <button class="continue" data-again type="button">Play again</button>
+          </section>
+        </div>
+      </div>
+      <noscript><div class="callout"><p>The live counter needs JavaScript. The static specimens above show every state.</p></div></noscript>
+    </div>
+  </section>
+
+  <section id="motion">
+    <div class="sect-head">
+      <p class="kicker"><span>04</span>Motion</p>
+      <h2>Motion explains, <br><span class="hl">then gets out of the way.</span></h2>
+      <p>Every movement answers a question: where did the note go, is the cashier busy, did the purchase count? The only loop is the cashier's bounce while the change is counted, and no animation delays input.</p>
+    </div>
+    <div class="table-wrap">
+      <table class="props">
+        <caption>Motion vocabulary</caption>
+        <thead><tr><th>Movement</th><th>Where</th><th>Spec</th></tr></thead>
+        <tbody>
+          <tr><td>Press</td><td>Pay, Continue, notes</td><td><code>translateY(3px)</code>, 100ms, shadow shortens</td></tr>
+          <tr><td>Pop</td><td>Note landing in the tray</td><td><code>scale(.6→1.06→1)</code> + fade, 180ms</td></tr>
+          <tr><td>Rise</td><td>Cashier, results</td><td><code>translateY(12px)</code> + fade, 250–300ms</td></tr>
+          <tr><td>Bounce</td><td>Cashier icon while waiting</td><td>±7px, 1.1s loop, only during the 1.1s wait</td></tr>
+          <tr><td>Confetti</td><td>Results</td><td>150 particles from two corner cannons + rain</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <pre class="code"><code>@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+// Confetti is skipped entirely, not just shortened.
+if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;</code></pre>
+    <p>Confetti is drawn on a fixed <code>&lt;canvas&gt;</code> at <code>z-index: 50</code> with <code>pointer-events: none</code>. It never covers the Play again button for input, and it clears itself when the last particle leaves the viewport.</p>
+  </section>
+
+  <section id="accessibility">
+    <div class="sect-head">
+      <p class="kicker"><span>05</span>Access</p>
+      <h2>Built for small hands <br><span class="hl">and every input.</span></h2>
+      <p>Most of the audience is a child on a phone or tablet. The rules below are not extras; they are how the game stays playable.</p>
+    </div>
+    <ul class="checklist">
+      <li>Every wallet and tray note is a native <code>&lt;button&gt;</code> with an accessible name: "Use 5.000₫" in the wallet, "Take back 5.000₫" in the tray.</li>
+      <li>The HUD dots are one <code>role="img"</code> group labelled "Task 2 of 5"; the dots themselves are not focusable and do not announce separately.</li>
+      <li>The hint is <code>role="status"</code>; the item card and cashier are <code>aria-live="polite"</code>, so updates are announced. The results screen moves focus to Play again deliberately.</li>
+      <li>Pay is disabled until the tray covers the price. Disabled controls stay visible and keep their label.</li>
+      <li>Focus follows the note: to the next wallet note after adding, back to the tray after removing, and to Play again on the results screen.</li>
+      <li>Targets: wallet notes 112×62, tray notes 88×46, Pay 64px tall, Continue 56px tall. In the game, nothing interactive is smaller than 44px.</li>
+      <li>Focus ring: 3px accent outline at 3px offset. The game keeps the browser default; the book applies the token so new work does not lose it.</li>
+      <li><code>prefers-reduced-motion</code> collapses every animation and skips confetti entirely.</li>
+    </ul>
+    <div class="table-wrap">
+      <table class="props">
+        <caption>Contrast in the current palette</caption>
+        <thead><tr><th>Pair</th><th>Ratio</th><th>Verdict</th></tr></thead>
+        <tbody>
+          <tr><td>Ink on card</td><td>12.1:1</td><td>AAA</td></tr>
+          <tr><td>Ink on paper</td><td>11.6:1</td><td>AAA</td></tr>
+          <tr><td>Hint on paper</td><td>5.2:1</td><td>AA</td></tr>
+          <tr><td>Muted label on card</td><td>4.2:1</td><td>Below AA for normal text — remaining game labels; use ink-2 for essential copy</td></tr>
+          <tr><td>Price text on tag</td><td>6.2:1</td><td>AA</td></tr>
+          <tr><td>Price label on tag (75%)</td><td>3.9:1</td><td>Below AA — redundant with the value</td></tr>
+          <tr><td>White on Pay</td><td>3.5–5.4:1</td><td>AA large — 26px/900 across the gradient</td></tr>
+          <tr><td>Rating label (ink-2)</td><td>5.4:1</td><td>AA</td></tr>
+          <tr><td>Exact change (green-dark)</td><td>5.3:1</td><td>AA</td></tr>
+          <tr><td>Cashier subtitle on card</td><td>4.4:1</td><td>Below AA for 16px body — lift new copy to ink-2</td></tr>
+          <tr><td>Empty tray text</td><td>2.4:1</td><td>Pair with the 0₫ total or darken</td></tr>
+          <tr><td>White on 10.000₫ note</td><td>2.9:1</td><td>Never the only place the value appears</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout">
+      <p><strong>Notes are objects, not a palette.</strong> Do not sample the banknote gradients for buttons, focus rings or text. If a note must carry a value on a low-contrast gradient, print the same value in the tray or heading as well.</p>
+    </div>
+  </section>
+
+  <section id="changelog">
+    <div class="sect-head">
+      <p class="kicker"><span>06</span>Changelog</p>
+      <h2>Changelog</h2>
+      <p>All notable changes to the Little Shop design book, following semantic versioning.</p>
+    </div>
+    <div class="entry">
+      <h3>v1.1.0 <small class="quiet">— 2026-12-02</small></h3>
+      <p>The live game now uses illustrated banknote and product sprites and a portrait, bottom-anchored wallet hand. The specimens in this edition still document the v1.0.0 gradient and emoji system.</p>
+    </div>
+    <div class="entry">
+      <h3>v1.0.0 <small class="quiet">— 2026-11-29</small></h3>
+      <p>First edition. Foundations from the Little Shop money game: palette, type, surfaces, banknotes and layout. Eight documented patterns with specimens, a playable counter, motion rules and the accessibility contract.</p>
+    </div>
+  </section>
+
+  <footer>
+    <p>Little Shop · Edition 01 · Standalone design reference<span class="ver">v1.1.0</span></p>
+    <p><a href="../">All books</a> · <a href="https://korinets.work/games/little-shop/">Play the game</a> · <a href="#top">Back to top</a></p>
+  </footer>
+</main>
+
+<script>
+(() => {
+  "use strict";
+
+  const root = document.querySelector("[data-counter]");
+  if (!root) return;
+
+  const PRICE = 8000;
+  const NOTES = [1000, 2000, 5000, 10000, 20000];
+  const NOTE_CLASS = {
+    1000: "n1000",
+    2000: "n2000",
+    5000: "n5000",
+    10000: "n10000",
+    20000: "n20000",
+  };
+
+  const vnd = new Intl.NumberFormat("vi-VN");
+  const money = (value) => vnd.format(value) + "₫";
+
+  const el = {
+    hint: root.querySelector("[data-hint]"),
+    wallet: root.querySelector("[data-wallet]"),
+    paidTotal: root.querySelector("[data-paid]"),
+    tray: root.querySelector("[data-tray]"),
+    changeRow: root.querySelector("[data-change-row]"),
+    change: root.querySelector("[data-change]"),
+    payArea: root.querySelector("[data-pay-area]"),
+    pay: root.querySelector("[data-pay]"),
+    cashier: root.querySelector("[data-cashier]"),
+    cashierIcon: root.querySelector("[data-cashier-icon]"),
+    cashierTitle: root.querySelector("[data-cashier-title]"),
+    cashierSub: root.querySelector("[data-cashier-sub]"),
+    ratingStars: root.querySelector("[data-rating-stars]"),
+    ratingLabel: root.querySelector("[data-rating-label]"),
+    changeNotes: root.querySelector("[data-change-notes]"),
+    again: root.querySelector("[data-again]"),
+  };
+
+  let purse = [...NOTES];
+  let paid = [];
+  let phase = "shop"; // shop | paid
+
+  const total = () => paid.reduce((sum, value) => sum + value, 0);
+
+  function breakdown(amount) {
+    const result = [];
+    let left = amount;
+    for (const note of [...NOTES].reverse()) {
+      while (left >= note) {
+        result.push(note);
+        left -= note;
+      }
+    }
+    return result;
+  }
+
+  function renderWallet() {
+    el.wallet.textContent = "";
+    purse.forEach((value, index) => {
+      const note = document.createElement("button");
+      note.type = "button";
+      note.className = `note ${NOTE_CLASS[value]}`;
+      note.setAttribute("aria-label", `Use ${money(value)}`);
+      note.disabled = phase !== "shop";
+
+      const bank = document.createElement("span");
+      bank.className = "note-bank";
+      bank.textContent = "Ngân hàng Việt Nam";
+
+      const label = document.createElement("span");
+      label.className = "note-value";
+      label.textContent = money(value);
+
+      note.append(bank, label);
+      note.addEventListener("click", () => addNote(index));
+      el.wallet.append(note);
+    });
+  }
+
+  function renderTray() {
+    const sum = total();
+    el.tray.textContent = "";
+    el.paidTotal.textContent = money(sum);
+
+    const change = sum - PRICE;
+    el.changeRow.classList.toggle("exact", sum > 0 && change === 0);
+    el.changeRow.classList.toggle("due", change > 0);
+    el.change.textContent = change === 0
+      ? "No change"
+      : change > 0 ? `${money(change)} back` : "—";
+
+    if (paid.length === 0) {
+      const empty = document.createElement("span");
+      empty.className = "tray-empty";
+      empty.textContent = "No money yet — tap a banknote.";
+      el.tray.append(empty);
+      return;
+    }
+
+    paid.forEach((value, index) => {
+      const note = document.createElement("button");
+      note.type = "button";
+      note.className = `note tray-note ${NOTE_CLASS[value]}`;
+      note.setAttribute("aria-label", `Take back ${money(value)}`);
+      note.disabled = phase !== "shop";
+
+      const label = document.createElement("span");
+      label.className = "note-value";
+      label.textContent = money(value);
+
+      const remove = document.createElement("span");
+      remove.className = "remove";
+      remove.setAttribute("aria-hidden", "true");
+      remove.textContent = "×";
+
+      note.append(label, remove);
+      note.addEventListener("click", () => removeNote(index));
+      el.tray.append(note);
+    });
+  }
+
+  function renderHint() {
+    const sum = total();
+    const short = PRICE - sum;
+    if (sum === 0) el.hint.textContent = "Tap money to pay.";
+    else if (short > 0) el.hint.textContent = `Add ${money(short)} more to pay.`;
+    else if (short === 0) el.hint.textContent = "Exactly right! Tap Pay.";
+    else el.hint.textContent = "That is enough! Tap Pay.";
+    el.pay.disabled = sum < PRICE;
+  }
+
+  function renderCashier() {
+    const change = total() - PRICE;
+    const stars = change === 0 ? 3 : change <= 5000 ? 2 : 1;
+
+    el.cashierIcon.style.animation = "none";
+    el.ratingStars.textContent = "★".repeat(stars) + "☆".repeat(3 - stars);
+    el.ratingLabel.textContent = stars === 3 ? "Perfect pick!" : stars === 2 ? "Good pick!" : "Lots of change";
+    el.changeNotes.textContent = "";
+
+    if (change === 0) {
+      el.cashierIcon.textContent = "✅";
+      el.cashierTitle.textContent = "No change — perfect!";
+      el.cashierSub.textContent = `You paid exactly ${money(PRICE)}.`;
+      return;
+    }
+
+    el.cashierIcon.textContent = "💰";
+    el.cashierTitle.textContent = "Here is your change!";
+    el.cashierSub.textContent = `The cashier gives you ${money(change)} back.`;
+
+    breakdown(change).forEach((value) => {
+      const chip = document.createElement("span");
+      chip.className = `note tray-note ${NOTE_CLASS[value]}`;
+      chip.setAttribute("aria-hidden", "true");
+
+      const label = document.createElement("span");
+      label.className = "note-value";
+      label.textContent = money(value);
+
+      chip.append(label);
+      el.changeNotes.append(chip);
+    });
+  }
+
+  function render() {
+    renderWallet();
+    renderTray();
+    renderHint();
+
+    el.payArea.hidden = phase !== "shop";
+    el.cashier.hidden = phase !== "paid";
+    if (phase === "paid") renderCashier();
+  }
+
+  function addNote(index) {
+    if (phase !== "shop") return;
+    const [value] = purse.splice(index, 1);
+    paid.push(value);
+    render();
+
+    const next = el.wallet.querySelectorAll("button")[Math.min(index, purse.length - 1)];
+    if (next) next.focus({ preventScroll: true });
+    else if (!el.pay.disabled) el.pay.focus({ preventScroll: true });
+  }
+
+  function removeNote(index) {
+    if (phase !== "shop") return;
+    const [value] = paid.splice(index, 1);
+    purse.push(value);
+    purse.sort((a, b) => a - b);
+    render();
+
+    const notes = el.tray.querySelectorAll("button");
+    const next = notes[Math.min(index, notes.length - 1)];
+    if (next) next.focus({ preventScroll: true });
+    else el.wallet.querySelector("button")?.focus({ preventScroll: true });
+  }
+
+  el.pay.addEventListener("click", () => {
+    if (phase !== "shop" || total() < PRICE) return;
+    phase = "paid";
+    render();
+    el.again.focus({ preventScroll: true });
+  });
+
+  el.again.addEventListener("click", () => {
+    phase = "shop";
+    paid = [];
+    purse = [...NOTES];
+    render();
+    el.wallet.querySelector("button")?.focus({ preventScroll: true });
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

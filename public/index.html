@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en" data-accent="blue">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UI Design Books</title>
+<meta name="description" content="Self-contained UI design books — no build step, no dependencies.">
+<meta name="color-scheme" content="light dark">
+<script>
+  (function () {
+    var theme = null;
+    try { theme = localStorage.getItem("ui-books-theme"); } catch (e) {}
+    if (theme !== "light" && theme !== "dark") {
+      theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    document.documentElement.setAttribute("data-theme", theme);
+  })();
+</script>
+<style>
+  /* Glyph design tokens — Solarized light/dark, JetBrains Mono */
+  :root {
+    --base03: #002b36;
+    --base02: #073642;
+    --base01: #586e75;
+    --base00: #657b83;
+    --base0:  #839496;
+    --base1:  #93a1a1;
+    --base2:  #eee8d5;
+    --base3:  #fdf6e3;
+
+    --yellow:  #b58900;
+    --orange:  #cb4b16;
+    --red:     #dc322f;
+    --magenta: #d33682;
+    --violet:  #6c71c4;
+    --blue:    #268bd2;
+    --cyan:    #2aa198;
+    --green:   #859900;
+
+    --bg:        var(--base3);
+    --bg-alt:    var(--base2);
+    --bg-dim:    #f5efd8;
+    --rule:      #ddd6c1;
+    --rule-soft: #e8e1cc;
+    --text:      var(--base00);
+    --text-em:   var(--base01);
+    --text-mut:  var(--base1);
+
+    --accent:    var(--blue);
+    --accent-bg: #d6e9f5;
+
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    --fs-xs: 11px;
+    --fs-sm: 12px;
+    --fs:    13px;
+    --fs-md: 14px;
+    --fs-lg: 16px;
+    --fs-xl: 20px;
+    --fs-2xl: 28px;
+    --lh: 1.45;
+    --row-h: 32px;
+  }
+
+  [data-theme="dark"] {
+    --bg:        var(--base03);
+    --bg-alt:    var(--base02);
+    --bg-dim:    #00343f;
+    --rule:      #0c4753;
+    --rule-soft: #093b46;
+    --text:      var(--base0);
+    --text-em:   var(--base1);
+    --text-mut:  var(--base01);
+    --accent-bg: #0a4250;
+  }
+
+  [data-accent="blue"] { --accent: var(--blue); --accent-bg: #d6e9f5; }
+  [data-theme="dark"][data-accent="blue"] { --accent-bg: #093e52; }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font: var(--fs)/var(--lh) var(--font-mono);
+    font-feature-settings: "ss01", "calt", "liga";
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--accent-bg); color: var(--text-em); }
+  a { color: inherit; }
+
+  main {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 56px 24px 48px;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .prompt {
+    margin: 0;
+    color: var(--text-mut);
+    font-size: var(--fs-sm);
+  }
+  .prompt::before { content: "$ "; color: var(--accent); }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: var(--row-h);
+    padding: 0 12px;
+    background: var(--bg);
+    color: var(--text-em);
+    border: 1px solid var(--rule);
+    cursor: pointer;
+    font: var(--fs) var(--font-mono);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background 80ms, border-color 80ms, color 80ms;
+  }
+  .btn:hover { background: var(--bg-alt); border-color: var(--text-mut); }
+  .btn:active { background: var(--bg-dim); }
+  .btn:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }
+  .btn.sm { height: 24px; padding: 0 8px; font-size: var(--fs-sm); }
+
+  header h1 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 12px;
+    color: var(--text-em);
+    font-size: var(--fs-2xl);
+    line-height: 1.15;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .lede {
+    margin: 0 0 36px;
+    max-width: 62ch;
+    font-size: var(--fs-md);
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 1px 8px;
+    font-size: var(--fs-xs);
+    font-weight: 400;
+    background: var(--bg-alt);
+    color: var(--text-em);
+    border: 1px solid var(--rule);
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+  .badge .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+
+  .books {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 14px;
+  }
+  .books li { margin: 0; }
+
+  .card {
+    display: block;
+    background: var(--bg);
+    border: 1px solid var(--rule);
+    text-decoration: none;
+    transition: background 80ms, border-color 80ms;
+  }
+  .card:hover, .card:focus-visible {
+    background: var(--bg-alt);
+    border-color: var(--accent);
+    outline: none;
+  }
+  .card .head {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--rule);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: var(--fs-sm);
+    color: var(--text-em);
+  }
+  .card .head .title { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: var(--fs-md); }
+  .card .head .title::before { content: "▸"; color: var(--text-mut); font-weight: 400; }
+  .card:hover .head .title::before { color: var(--accent); }
+  .card .head .meta { color: var(--text-mut); font-size: var(--fs-xs); white-space: nowrap; }
+  .card .body { display: block; padding: 14px; }
+  .card .body p { margin: 0 0 12px; }
+  .card .open { color: var(--accent); font-size: var(--fs-sm); }
+  .card .open::after { content: " →"; }
+
+  footer {
+    margin-top: 44px;
+    padding-top: 16px;
+    border-top: 1px solid var(--rule-soft);
+    color: var(--text-mut);
+    font-size: var(--fs-xs);
+  }
+  footer a { color: var(--text-em); text-decoration: none; }
+  footer a:hover { color: var(--accent); }
+
+  @media (max-width: 520px) {
+    main { padding: 36px 16px 32px; }
+    .card .head { flex-wrap: wrap; gap: 6px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="topbar">
+    <p class="prompt">ls ./books</p>
+    <button class="btn sm" id="theme-toggle" type="button" aria-label="Toggle color theme">◐ theme</button>
+  </div>
+
+  <header>
+    <h1>UI Design Books <span class="badge"><span class="dot"></span>3 books</span></h1>
+    <p class="lede">
+      Self-contained design books, each in its own directory. No build step, no
+      dependencies — every book inlines its fonts, styles and components, so it
+      works offline and ships as a single page.
+    </p>
+  </header>
+
+  <ul class="books">
+    <li>
+      <a class="card" href="glyph/">
+        <div class="head">
+          <span class="title">glyph</span>
+          <span class="meta">theme · components</span>
+        </div>
+        <div class="body">
+          <p>A console-inspired UI theme in JetBrains Mono on a Solarized palette, with native Web Components.</p>
+          <span class="open">Open book</span>
+        </div>
+      </a>
+    </li>
+    <li>
+      <a class="card" href="industrial-gouache/">
+        <div class="head">
+          <span class="title">industrial-gouache</span>
+          <span class="meta">art direction · components</span>
+        </div>
+        <div class="body">
+          <p>An industrial gouache design language on warm paper — navy ink, rust accent, dry-brush texture — with foundations and thirteen components.</p>
+          <span class="open">Open book</span>
+        </div>
+      </a>
+    </li>
+    <li>
+      <a class="card" href="little-shop/">
+        <div class="head">
+          <span class="title">little-shop</span>
+          <span class="meta">playful · components</span>
+        </div>
+        <div class="body">
+          <p>A tactile shop-counter language for a children's money game — cream paper, ink outlines, five banknote gradients — with nine patterns, including a live counter.</p>
+          <span class="open">Open book</span>
+        </div>
+      </a>
+    </li>
+  </ul>
+
+  <footer>
+    <a href="https://github.com/yentsun/ui-design-books">Source</a> · MIT · <a href="https://ui.korinets.work/">ui.korinets.work</a>
+  </footer>
+</main>
+<script>
+  (function () {
+    var root = document.documentElement;
+    var button = document.getElementById("theme-toggle");
+    function label() {
+      button.textContent = root.getAttribute("data-theme") === "dark" ? "☀ light" : "☾ dark";
+    }
+    button.addEventListener("click", function () {
+      var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      try { localStorage.setItem("ui-books-theme", next); } catch (e) {}
+      label();
+    });
+    label();
+  })();
+</script>
+</body>
+</html>
